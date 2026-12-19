@@ -43,7 +43,6 @@ main{max-width:1240px;margin:0 auto;padding:24px max(20px,env(safe-area-inset-ri
 .tile:active .icon{transform:scale(.95)}
 .name{display:block;margin-top:10px;font-weight:700;font-size:16px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .more{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;border:0;background:rgb(0 0 0/.22);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center}
-.badge{position:absolute;top:10px;left:10px;font-size:13px;background:rgb(0 0 0/.22);color:#fff;border-radius:10px;padding:2px 7px}
 
 /* Leerer Zustand */
 .empty{text-align:center;padding:60px 20px;max-width:560px;margin:0 auto}
@@ -112,7 +111,6 @@ dialog::backdrop{background:rgb(15 10 40/.45)}
     <p>Wähle HTML-Dateien aus „Dateien“ oder ziehe sie mit Drag &amp; Drop hierher. Danach öffnet ein Tipp die App im Vollbild.</p>
     <div class="row">
       <button class="btn pri" data-act="pickFiles">HTML-Dateien wählen</button>
-      <button class="btn" data-act="addUrl">Web-Adresse</button>
     </div>
   </div>
 </main>
@@ -128,25 +126,6 @@ dialog::backdrop{background:rgb(15 10 40/.45)}
 </div>
 
 <!-- Dialoge -->
-<dialog id="dAdd"><div class="dlg">
-  <h3>App hinzufügen</h3>
-  <div class="menu">
-    <button class="btn" data-act="pickFiles">📄 HTML-Dateien aus „Dateien“</button>
-    <button class="btn" data-act="addUrl">🌐 Web-Adresse (z. B. GitHub Pages)</button>
-  </div>
-  <div class="actions"><button class="btn" data-close>Abbrechen</button></div>
-</div></dialog>
-
-<dialog id="dUrl"><form class="dlg" id="urlForm">
-  <h3>Web-Adresse hinzufügen</h3>
-  <label for="urlIn">Adresse</label>
-  <input id="urlIn" type="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="https://…" required>
-  <label for="urlName">Name (optional)</label>
-  <input id="urlName" type="text">
-  <p class="note">Manche fremde Websites lassen sich nicht einbetten. Deine eigenen GitHub-Pages-Apps funktionieren.</p>
-  <div class="actions"><button type="button" class="btn" data-close>Abbrechen</button><button class="btn pri">Hinzufügen</button></div>
-</form></dialog>
-
 <dialog id="dTile"><div class="dlg">
   <h3 id="tileTitle">App</h3>
   <div class="menu">
@@ -193,7 +172,7 @@ dialog::backdrop{background:rgb(15 10 40/.45)}
     <select id="setCorner" class="btn"><option value="0">Oben links</option><option value="1">Oben rechts</option><option value="2">Unten links</option><option value="3">Unten rechts</option></select></div>
   <div class="opt"><span><b>Bildschirm wach halten</b><br><span class="note">Während eine App läuft.</span></span><input type="checkbox" id="setWake"></div>
   <label>Datenschutz</label>
-  <p class="note">🔒 Lernstände werden nicht gespeichert. Jede App startet nach dem Schliessen komplett neu. Es gibt keinen Export und keine Sicherung, und es werden keine Daten übertragen.</p>
+  <p class="note">🔒 Lernstände werden nicht gespeichert. Jede App startet nach dem Schliessen komplett neu. Es gibt keinen Export und keine Sicherung, und es werden keine Daten übertragen. Websites und Web-Adressen lassen sich nicht öffnen.</p>
   <p class="note" id="storeInfo"></p>
   <p class="note">Tipp: Mit „Geführter Zugriff“ (Einstellungen › Bedienungshilfen) bleiben Kinder sicher in einer App.</p>
   <div class="actions"><button class="btn pri" data-close>Fertig</button></div>
@@ -273,7 +252,12 @@ has:function(t,p){return p in t||(typeof p==='string'&&p in M)},
 deleteProperty:function(t,p){if(typeof p==='string')delete M[p];return true},
 ownKeys:function(){return ks()},
 getOwnPropertyDescriptor:function(t,p){return (typeof p==='string'&&p in M)?{value:M[p],writable:true,enumerable:true,configurable:true}:undefined}})}
-try{var L=mk(),S=mk();Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return L}});Object.defineProperty(window,'sessionStorage',{configurable:true,get:function(){return S}});}catch(e){}})();<\/script>`;
+try{var L=mk(),S=mk();Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return L}});Object.defineProperty(window,'sessionStorage',{configurable:true,get:function(){return S}});}catch(e){}})();<\/script>`
+/* Websites dürfen aus einer App heraus nicht geöffnet werden (Links, Formulare, window.open). */
++ `<script>(function(){function ext(u){try{return !/^(blob|data|about|javascript):$/i.test(new URL(u,location.href).protocol)}catch(e){return false}}
+document.addEventListener('click',function(e){var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(a&&!a.hasAttribute('download')&&ext(a.href)){e.preventDefault();e.stopImmediatePropagation();}},true);
+document.addEventListener('submit',function(e){var f=e.target;if(f&&f.getAttribute&&f.getAttribute('action')&&ext(f.action)){e.preventDefault();e.stopImmediatePropagation();}},true);
+var o=window.open;window.open=function(u){if(u&&ext(u))return null;return o.apply(window,arguments)};})();<\/script>`;
 
 /* Entfernt alles, was eine App selbst gespeichert haben könnte (IndexedDB, Cookies, Cache, alte Lernstände). */
 async function wipeAppData() {
@@ -324,7 +308,6 @@ function render() {
         <div class="icon" style="background:linear-gradient(145deg,${c}cc,${c})">${esc(a.emoji)}</div>
         <span class="name">${esc(a.name)}</span>
       </button>
-      ${a.kind === 'url' ? '<span class="badge">🌐</span>' : ''}
       <button class="more" data-more="${esc(a.id)}" aria-label="Optionen für ${esc(a.name)}">⋯</button>
     </div>`;
   }).join('');
@@ -356,19 +339,6 @@ async function importFiles(files, replaceId) {
   render();
 }
 
-async function addUrl(raw, name) {
-  let s = raw.trim();
-  if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
-  let u;
-  try { u = new URL(s); } catch { toast('Das ist keine gültige Web-Adresse.'); return; }
-  const last = decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() || '').replace(/\.[^.]+$/, '');
-  const nm = name.trim() || (last && last.toLowerCase() !== 'index' ? last : u.hostname);
-  const app = {id: uid(), name: nm, emoji: '🌐', color: Math.floor(Math.random() * COLORS.length), kind: 'url', url: u.href, added: Date.now(), lastOpened: 0};
-  await dbPut(app);
-  apps.push(app);
-  render();
-}
-
 /* ---------- Abspielen ---------- */
 let current = null, blobUrl = null, wakeLock = null;
 
@@ -378,16 +348,12 @@ async function openApp(id) {
   current = a;
   a.lastOpened = Date.now();
   dbPut(a);
-  let src;
-  if (a.kind === 'url') {
-    src = a.url;
-  } else {
-    const rec = await fileGet(a.id);
-    if (!rec) { toast('Die Datei dieser App fehlt. Spiele eine neue Version ein.'); return; }
-    if (blobUrl) URL.revokeObjectURL(blobUrl);
-    blobUrl = URL.createObjectURL(new Blob([injectShim(rec.html)], {type: 'text/html;charset=utf-8'}));
-    src = blobUrl;
-  }
+  if (a.kind !== 'file') return;
+  const rec = await fileGet(a.id);
+  if (!rec) { toast('Die Datei dieser App fehlt. Spiele eine neue Version ein.'); return; }
+  if (blobUrl) URL.revokeObjectURL(blobUrl);
+  blobUrl = URL.createObjectURL(new Blob([injectShim(rec.html)], {type: 'text/html;charset=utf-8'}));
+  const src = blobUrl;
   const close = $('#close');
   close.dataset.c = settings.corner;
   close.classList.toggle('kid', settings.kid);
@@ -506,7 +472,6 @@ $('#setWake').addEventListener('change', e => { settings.wake = e.target.checked
 let tileId = null;
 const actions = {
   pickFiles() { document.querySelectorAll('dialog[open]').forEach(d => d.close()); $('#fileIn').click(); },
-  addUrl() { document.querySelectorAll('dialog[open]').forEach(d => d.close()); $('#urlIn').value = ''; $('#urlName').value = ''; $('#dUrl').showModal(); },
   tileOpen() { $('#dTile').close(); openApp(tileId); },
   tileEdit() { $('#dTile').close(); const a = apps.find(x => x.id === tileId); if (a) openEdit(a); },
   tileUpdate() { $('#dTile').close(); $('#updateIn').click(); },
@@ -526,7 +491,6 @@ document.addEventListener('click', e => {
     tileId = more.dataset.more;
     const a = apps.find(x => x.id === tileId);
     $('#tileTitle').textContent = a ? a.name : 'App';
-    $('#tileUpdateBtn').textContent = a && a.kind === 'url' ? '🔄 Durch HTML-Datei ersetzen' : '🔄 Neue Version einspielen';
     $('#dTile').showModal();
     return;
   }
@@ -537,7 +501,7 @@ document.addEventListener('click', e => {
 // Dialoge schliessen beim Tippen auf den Hintergrund
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
 
-$('#addBtn').addEventListener('click', () => $('#dAdd').showModal());
+$('#addBtn').addEventListener('click', () => $('#fileIn').click());
 $('#settingsBtn').addEventListener('click', openSettings);
 $('#q').addEventListener('input', render);
 $('#sort').value = settings.sort;
@@ -546,10 +510,12 @@ $('#sort').addEventListener('change', e => { settings.sort = e.target.value; sav
 $('#fileIn').addEventListener('change', e => { importFiles([...e.target.files]); e.target.value = ''; });
 $('#updateIn').addEventListener('change', e => { const f = e.target.files[0]; if (f && tileId) importFiles([f], tileId); e.target.value = ''; });
 
-$('#urlForm').addEventListener('submit', async e => {
-  e.preventDefault();
-  await addUrl($('#urlIn').value, $('#urlName').value);
-  $('#dUrl').close();
+// Wechselt der Rahmen trotzdem auf eine Website, wird sofort zur App zurückgekehrt.
+$('#frame').addEventListener('load', () => {
+  if (!current || $('#player').classList.contains('hidden')) return;
+  let href;
+  try { href = $('#frame').contentWindow.location.href; } catch { href = 'extern'; }
+  if (!/^(blob:|about:)/.test(href)) { toast('Websites können nicht geöffnet werden.'); reloadApp(); }
 });
 
 // Drag & Drop
@@ -571,6 +537,9 @@ $('#urlForm').addEventListener('submit', async e => {
   try {
     await openDB();
     apps = await dbAll() || [];
+    // Früher hinzugefügte Web-Adressen entfernen
+    for (const a of apps.filter(x => x.kind !== 'file')) await dbDel(a.id);
+    apps = apps.filter(x => x.kind === 'file');
     await wipeAppData();
   } catch (e) {
     toast('Speicher nicht verfügbar. Bitte nicht im privaten Modus verwenden.');

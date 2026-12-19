@@ -9,11 +9,11 @@ Web-App für das iPad, um eigene HTML-Lern-Apps zu sammeln und mit einem Tipp im
 
 ## Funktionen
 - HTML-Dateien aus „Dateien“ importieren (mehrere auf einmal) oder per Drag & Drop
-- Web-Adressen hinzufügen (z. B. andere GitHub-Pages-Apps)
 - Vollbild, „Neue Version einspielen“
 - Kindermodus (unsichtbarer Schliessen-Knopf, Ecke 1,5 s gedrückt halten)
 
 ## Datenschutz
 - Lernstände werden nie gespeichert: Apps erhalten nur einen flüchtigen Speicher im Arbeitsspeicher.
 - Beim Schliessen einer App werden localStorage, sessionStorage, Cookies, IndexedDB und Caches gelöscht – die App startet beim nächsten Öffnen komplett neu.
+- Keine Web-Adressen: Websites lassen sich weder hinzufügen noch aus einer App heraus öffnen (Links, Formulare, window.open werden blockiert).
 - Kein Export, keine Sicherung, keine Datenübertragung. Gespeichert wird nur die App-Bibliothek (die HTML-Dateien selbst).
