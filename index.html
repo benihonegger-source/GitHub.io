@@ -119,7 +119,6 @@ dialog::backdrop{background:rgb(15 10 40/.45)}
 
 <input id="fileIn" type="file" accept=".html,.htm,text/html" multiple class="hidden">
 <input id="updateIn" type="file" accept=".html,.htm,text/html" class="hidden">
-<input id="backupIn" type="file" accept=".json,application/json" class="hidden">
 
 <div id="drop" class="drop hidden">HTML-Dateien hier ablegen</div>
 
@@ -154,7 +153,6 @@ dialog::backdrop{background:rgb(15 10 40/.45)}
     <button class="btn" data-act="tileOpen">▶︎ Öffnen</button>
     <button class="btn" data-act="tileEdit">✏️ Name, Symbol &amp; Farbe</button>
     <button class="btn" data-act="tileUpdate" id="tileUpdateBtn">🔄 Neue Version einspielen</button>
-    <button class="btn" data-act="tileTab">↗︎ In neuem Tab öffnen</button>
     <button class="btn bad" data-act="tileDelete">🗑 Löschen</button>
   </div>
   <div class="actions"><button class="btn" data-close>Abbrechen</button></div>
@@ -194,11 +192,8 @@ dialog::backdrop{background:rgb(15 10 40/.45)}
   <div class="opt"><b>Ecke für den Knopf</b>
     <select id="setCorner" class="btn"><option value="0">Oben links</option><option value="1">Oben rechts</option><option value="2">Unten links</option><option value="3">Unten rechts</option></select></div>
   <div class="opt"><span><b>Bildschirm wach halten</b><br><span class="note">Während eine App läuft.</span></span><input type="checkbox" id="setWake"></div>
-  <label>Sicherung</label>
-  <div class="row" style="justify-content:flex-start">
-    <button class="btn" data-act="backupExport">⬇︎ Sicherung exportieren</button>
-    <button class="btn" data-act="backupImport">⬆︎ Sicherung importieren</button>
-  </div>
+  <label>Datenschutz</label>
+  <p class="note">🔒 Lernstände werden nicht gespeichert. Jede App startet nach dem Schliessen komplett neu. Es gibt keinen Export und keine Sicherung, und es werden keine Daten übertragen.</p>
   <p class="note" id="storeInfo"></p>
   <p class="note">Tipp: Mit „Geführter Zugriff“ (Einstellungen › Bedienungshilfen) bleiben Kinder sicher in einer App.</p>
   <div class="actions"><button class="btn pri" data-close>Fertig</button></div>
@@ -266,21 +261,44 @@ function guessEmoji(name) {
   return '📘';
 }
 
-/* Jede App bekommt ihren eigenen localStorage-Bereich (Präfix pro App). */
-function storageShim(id) {
-  return `<script>(function(){try{var P='app:${id}:',s=window.localStorage;
-function ks(){var a=[];for(var i=0;i<s.length;i++){var k=s.key(i);if(k&&k.indexOf(P)===0)a.push(k.slice(P.length));}return a;}
-var api={getItem:function(k){return s.getItem(P+k)},setItem:function(k,v){s.setItem(P+k,String(v))},removeItem:function(k){s.removeItem(P+k)},clear:function(){ks().forEach(function(k){s.removeItem(P+k)})},key:function(i){var a=ks();return i<a.length?a[i]:null}};
-var px=new Proxy(api,{get:function(t,p){if(p==='length')return ks().length;if(p in t)return t[p].bind?t[p]:t[p];if(typeof p==='string'){var v=s.getItem(P+p);return v===null?undefined:v}return undefined},
-set:function(t,p,v){if(typeof p==='string')s.setItem(P+p,String(v));return true},
-has:function(t,p){return p in t||(typeof p==='string'&&s.getItem(P+p)!==null)},
-deleteProperty:function(t,p){if(typeof p==='string')s.removeItem(P+p);return true},
+/* Datenschutz: Apps erhalten nur einen flüchtigen Speicher im Arbeitsspeicher.
+   localStorage und sessionStorage werden NIE auf das Gerät geschrieben –
+   beim Schliessen oder Neuladen ist alles weg, die App startet komplett neu. */
+const STORAGE_SHIM = `<script>(function(){function mk(){var M=Object.create(null);
+function ks(){return Object.keys(M)}
+var api={getItem:function(k){k=String(k);return k in M?M[k]:null},setItem:function(k,v){M[String(k)]=String(v)},removeItem:function(k){delete M[String(k)]},clear:function(){ks().forEach(function(k){delete M[k]})},key:function(i){var a=ks();return i<a.length?a[i]:null}};
+return new Proxy(api,{get:function(t,p){if(p==='length')return ks().length;if(p in t)return t[p];if(typeof p==='string')return p in M?M[p]:undefined;return undefined},
+set:function(t,p,v){if(typeof p==='string')M[p]=String(v);return true},
+has:function(t,p){return p in t||(typeof p==='string'&&p in M)},
+deleteProperty:function(t,p){if(typeof p==='string')delete M[p];return true},
 ownKeys:function(){return ks()},
-getOwnPropertyDescriptor:function(t,p){var v=typeof p==='string'?s.getItem(P+p):null;return v===null?undefined:{value:v,writable:true,enumerable:true,configurable:true}}});
-Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return px}});}catch(e){}})();<\/script>`;
+getOwnPropertyDescriptor:function(t,p){return (typeof p==='string'&&p in M)?{value:M[p],writable:true,enumerable:true,configurable:true}:undefined}})}
+try{var L=mk(),S=mk();Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return L}});Object.defineProperty(window,'sessionStorage',{configurable:true,get:function(){return S}});}catch(e){}})();<\/script>`;
+
+/* Entfernt alles, was eine App selbst gespeichert haben könnte (IndexedDB, Cookies, Cache, alte Lernstände). */
+async function wipeAppData() {
+  try {
+    const drop = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && !k.startsWith('starter:')) drop.push(k); }
+    drop.forEach(k => localStorage.removeItem(k));
+  } catch {}
+  try { sessionStorage.clear(); } catch {}
+  try {
+    document.cookie.split(';').forEach(c => {
+      const n = c.split('=')[0].trim();
+      if (n) document.cookie = n + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+    });
+  } catch {}
+  try {
+    if (indexedDB.databases) {
+      for (const d of await indexedDB.databases()) if (d.name && d.name !== 'app-starter') indexedDB.deleteDatabase(d.name);
+    }
+  } catch {}
+  try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch {}
 }
-function injectShim(html, id) {
-  const shim = storageShim(id);
+
+function injectShim(html) {
+  const shim = STORAGE_SHIM;
   const m = html.match(/<head[^>]*>/i);
   if (m) return html.replace(m[0], m[0] + shim);
   const h = html.match(/<html[^>]*>/i);
@@ -324,7 +342,7 @@ async function importFiles(files, replaceId) {
       await filePut(a.id, html);
       a.kind = 'file'; a.updated = Date.now();
       await dbPut(a);
-      toast(`„${a.name}“ wurde aktualisiert. Gespeicherte Daten bleiben erhalten.`);
+      toast(`„${a.name}“ wurde aktualisiert.`);
       render();
       return;
     }
@@ -367,7 +385,7 @@ async function openApp(id) {
     const rec = await fileGet(a.id);
     if (!rec) { toast('Die Datei dieser App fehlt. Spiele eine neue Version ein.'); return; }
     if (blobUrl) URL.revokeObjectURL(blobUrl);
-    blobUrl = URL.createObjectURL(new Blob([injectShim(rec.html, a.id)], {type: 'text/html;charset=utf-8'}));
+    blobUrl = URL.createObjectURL(new Blob([injectShim(rec.html)], {type: 'text/html;charset=utf-8'}));
     src = blobUrl;
   }
   const close = $('#close');
@@ -386,6 +404,7 @@ async function openApp(id) {
 
 function closeApp() {
   $('#frame').src = 'about:blank';
+  wipeAppData();
   $('#player').classList.add('hidden');
   document.body.style.overflow = '';
   if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
@@ -456,55 +475,14 @@ $('#editForm').addEventListener('submit', async e => {
 /* ---------- Löschen ---------- */
 function confirmDelete(a) {
   $('#confirmTitle').textContent = `„${a.name}“ löschen?`;
-  $('#confirmText').textContent = 'Die App und ihre gespeicherten Daten werden aus dem App-Starter entfernt. Die Originaldatei in „Dateien“ bleibt erhalten.';
+  $('#confirmText').textContent = 'Die App wird aus dem App-Starter entfernt. Die Originaldatei in „Dateien“ bleibt erhalten.';
   $('#confirmOk').onclick = async () => {
     await dbDel(a.id);
-    try {
-      const P = `app:${a.id}:`, drop = [];
-      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(P)) drop.push(k); }
-      drop.forEach(k => localStorage.removeItem(k));
-    } catch {}
     apps = apps.filter(x => x.id !== a.id);
     $('#dConfirm').close();
     render();
   };
   $('#dConfirm').showModal();
-}
-
-/* ---------- Sicherung ---------- */
-async function exportBackup() {
-  const out = {format: 'app-starter', version: 1, created: new Date().toISOString(), apps: [], storage: {}};
-  for (const a of apps) {
-    const rec = a.kind === 'file' ? await fileGet(a.id) : null;
-    out.apps.push({...a, html: rec ? rec.html : undefined});
-  }
-  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('app:')) out.storage[k] = localStorage.getItem(k); } } catch {}
-  const d = new Date();
-  const name = `App-Starter Sicherung ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
-  const blob = new Blob([JSON.stringify(out)], {type: 'application/json'});
-  const file = new File([blob], name, {type: 'application/json'});
-  if (navigator.canShare && navigator.canShare({files: [file]})) {
-    try { await navigator.share({files: [file], title: name}); return; } catch (e) { if (e.name === 'AbortError') return; }
-  }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob); a.download = name;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-}
-async function importBackup(file) {
-  let data;
-  try { data = JSON.parse(await file.text()); } catch { toast('Die Datei ist keine gültige Sicherung.'); return; }
-  if (data.format !== 'app-starter' || !Array.isArray(data.apps)) { toast('Die Datei ist keine App-Starter-Sicherung.'); return; }
-  for (const item of data.apps) {
-    const {html, ...app} = item;
-    if (app.kind === 'file' && typeof html === 'string') await filePut(app.id, html);
-    await dbPut(app);
-    const i = apps.findIndex(x => x.id === app.id);
-    if (i >= 0) apps[i] = app; else apps.push(app);
-  }
-  try { for (const [k, v] of Object.entries(data.storage || {})) localStorage.setItem(k, v); } catch {}
-  toast(`${data.apps.length} Apps wiederhergestellt`);
-  render();
 }
 
 /* ---------- Einstellungen ---------- */
@@ -515,7 +493,7 @@ async function openSettings() {
   let info = '';
   if (navigator.storage?.persisted) {
     const p = await navigator.storage.persisted();
-    info = p ? '✅ Speicher ist dauerhaft geschützt.' : 'Damit iPadOS die Apps nicht löscht: App-Starter über „Teilen › Zum Home-Bildschirm“ installieren.';
+    info = p ? '✅ Deine App-Bibliothek ist dauerhaft gespeichert (nur die Apps selbst, keine Lernstände).' : 'Damit iPadOS die App-Bibliothek nicht löscht: App-Starter über „Teilen › Zum Home-Bildschirm“ installieren.';
   }
   $('#storeInfo').textContent = info;
   $('#dSettings').showModal();
@@ -532,23 +510,10 @@ const actions = {
   tileOpen() { $('#dTile').close(); openApp(tileId); },
   tileEdit() { $('#dTile').close(); const a = apps.find(x => x.id === tileId); if (a) openEdit(a); },
   tileUpdate() { $('#dTile').close(); $('#updateIn').click(); },
-  tileTab() {
-    $('#dTile').close();
-    const a = apps.find(x => x.id === tileId);
-    if (!a) return;
-    if (a.kind === 'url') { window.open(a.url, '_blank'); return; }
-    const w = window.open('', '_blank');
-    fileGet(a.id).then(rec => {
-      if (!rec) return;
-      const u = URL.createObjectURL(new Blob([injectShim(rec.html, a.id)], {type: 'text/html;charset=utf-8'}));
-      if (w) w.location.href = u; else location.href = u;
-    });
-  },
   tileDelete() { $('#dTile').close(); const a = apps.find(x => x.id === tileId); if (a) confirmDelete(a); },
   playReload() { $('#dPlay').close(); reloadApp(); },
-  playClose() { $('#dPlay').close(); closeApp(); },
-  backupExport() { exportBackup(); },
-  backupImport() { $('#backupIn').click(); }
+  playClose() { $('#dPlay').close(); closeApp(); }
+
 };
 
 document.addEventListener('click', e => {
@@ -580,7 +545,6 @@ $('#sort').addEventListener('change', e => { settings.sort = e.target.value; sav
 
 $('#fileIn').addEventListener('change', e => { importFiles([...e.target.files]); e.target.value = ''; });
 $('#updateIn').addEventListener('change', e => { const f = e.target.files[0]; if (f && tileId) importFiles([f], tileId); e.target.value = ''; });
-$('#backupIn').addEventListener('change', e => { const f = e.target.files[0]; if (f) importBackup(f); e.target.value = ''; });
 
 $('#urlForm').addEventListener('submit', async e => {
   e.preventDefault();
@@ -607,6 +571,7 @@ $('#urlForm').addEventListener('submit', async e => {
   try {
     await openDB();
     apps = await dbAll() || [];
+    await wipeAppData();
   } catch (e) {
     toast('Speicher nicht verfügbar. Bitte nicht im privaten Modus verwenden.');
   }
