@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>App-Starter</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="App-Starter">
+<meta name="theme-color" content="#5b4de8">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f3fb,#14122a);--card:light-dark(#fff,#211e3d);--ink:light-dark(#1b1838,#f1efff);--mute:light-dark(#6b6790,#a7a3c9);--line:light-dark(#e3e1f2,#332f57);--acc:#5b4de8;--acc2:#ffc93c;--danger:#e5484d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 ui-rounded,"SF Pro Rounded",system-ui,-apple-system,sans-serif;-webkit-tap-highlight-color:transparent;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Kopf */
+header{position:sticky;top:0;z-index:5;background:var(--acc);color:#fff;padding:calc(env(safe-area-inset-top) + 14px) max(20px,env(safe-area-inset-right)) 16px max(20px,env(safe-area-inset-left))}
+.bar{display:flex;align-items:center;gap:12px;max-width:1240px;margin:0 auto;flex-wrap:wrap}
+h1{margin:0;font-size:30px;line-height:1.05;flex:1 1 auto}
+.search{flex:1 1 260px;max-width:380px;display:flex;align-items:center;background:rgb(255 255 255/.18);border-radius:14px;padding:0 12px}
+.search input{flex:1;border:0;background:none;color:#fff;font-size:16px;padding:11px 6px;outline:none}
+.search input::placeholder{color:rgb(255 255 255/.75)}
+.hbtn{height:44px;min-width:44px;border:0;border-radius:14px;background:rgb(255 255 255/.18);color:#fff;font-size:18px;padding:0 12px;display:inline-flex;align-items:center;gap:6px}
+.hbtn.add{background:var(--acc2);color:#1b1838;font-weight:700;font-size:16px;padding:0 16px}
+.hbtn:focus-visible,.btn:focus-visible,.tile:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+select.hbtn{appearance:none;-webkit-appearance:none;font-size:15px}
+
+/* Raster */
+main{max-width:1240px;margin:0 auto;padding:24px max(20px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 22px}
+.tile-wrap{position:relative}
+.tile{display:block;width:100%;border:0;background:none;padding:0;text-align:center}
+.icon{aspect-ratio:1;border-radius:28px;display:grid;place-items:center;font-size:clamp(46px,7vw,64px);box-shadow:0 10px 22px -10px rgb(30 20 90/.45);transition:transform .15s}
+.tile:active .icon{transform:scale(.95)}
+.name{display:block;margin-top:10px;font-weight:700;font-size:16px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.more{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;border:0;background:rgb(0 0 0/.22);color:#fff;font-size:20px;line-height:1;display:grid;place-items:center}
+.badge{position:absolute;top:10px;left:10px;font-size:13px;background:rgb(0 0 0/.22);color:#fff;border-radius:10px;padding:2px 7px}
+
+/* Leerer Zustand */
+.empty{text-align:center;padding:60px 20px;max-width:560px;margin:0 auto}
+.empty .big{font-size:72px}
+.empty h2{font-size:30px;margin:10px 0}
+.empty p{color:var(--mute)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.btn{min-height:46px;border:0;border-radius:14px;padding:0 18px;font-weight:700;background:var(--line);color:var(--ink)}
+.btn.pri{background:var(--acc);color:#fff}
+.btn.bad{background:var(--danger);color:#fff}
+.drop{position:fixed;inset:12px;border:4px dashed var(--acc);border-radius:24px;background:rgb(91 77 232/.12);z-index:50;display:grid;place-items:center;font-size:24px;font-weight:700;color:var(--acc);pointer-events:none}
+
+/* Dialoge */
+dialog{border:0;border-radius:22px;padding:0;background:var(--card);color:var(--ink);width:min(520px,calc(100vw - 32px));box-shadow:0 30px 60px -20px rgb(0 0 0/.5)}
+dialog::backdrop{background:rgb(15 10 40/.45)}
+.dlg{padding:22px}
+.dlg h3{margin:0 0 14px;font-size:22px}
+.dlg label{display:block;font-weight:700;font-size:14px;margin:14px 0 6px;color:var(--mute)}
+.dlg input[type=text],.dlg input[type=url]{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.menu{display:grid;gap:8px}
+.menu .btn{text-align:left;font-weight:600}
+.emojis{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.emojis button{aspect-ratio:1;border:0;border-radius:10px;background:none;font-size:26px}
+.emojis button[aria-pressed=true]{background:rgb(91 77 232/.2)}
+.colors{display:flex;flex-wrap:wrap;gap:10px}
+.colors button{width:38px;height:38px;border-radius:50%;border:3px solid transparent}
+.colors button[aria-pressed=true]{border-color:var(--ink)}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.opt input[type=checkbox]{width:26px;height:26px;accent-color:var(--acc)}
+.note{font-size:14px;color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#1b1838;color:#fff;padding:12px 18px;border-radius:14px;z-index:3000;max-width:90vw;font-weight:600}
+
+/* Abspielen */
+#player{position:fixed;inset:0;z-index:1000;background:#fff}
+#player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#fff}
+#close{position:absolute;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:rgb(0 0 0/.38);color:#fff;font-size:18px;font-weight:700;display:grid;place-items:center}
+#close.kid{background:transparent;color:transparent;width:60px;height:60px}
+#close[data-c="0"]{top:calc(10px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left))}
+#close[data-c="1"]{top:calc(10px + env(safe-area-inset-top));right:calc(10px + env(safe-area-inset-right))}
+#close[data-c="2"]{bottom:calc(10px + env(safe-area-inset-bottom));left:calc(10px + env(safe-area-inset-left))}
+#close[data-c="3"]{bottom:calc(10px + env(safe-area-inset-bottom));right:calc(10px + env(safe-area-inset-right))}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="bar">
+    <h1>Meine Apps</h1>
+    <label class="search"><span aria-hidden="true">🔍</span><input id="q" type="search" placeholder="App suchen" aria-label="App suchen"></label>
+    <select id="sort" class="hbtn" aria-label="Sortieren">
+      <option value="recent">Zuletzt geöffnet</option>
+      <option value="name">Name A–Z</option>
+      <option value="added">Neu hinzugefügt</option>
+    </select>
+    <button id="settingsBtn" class="hbtn" aria-label="Einstellungen">⚙︎</button>
+    <button id="addBtn" class="hbtn add">＋ Hinzufügen</button>
+  </div>
+</header>
+
+<main>
+  <div id="grid" class="grid"></div>
+  <div id="empty" class="empty hidden">
+    <div class="big">🚀</div>
+    <h2>Noch keine Apps</h2>
+    <p>Wähle HTML-Dateien aus „Dateien“ oder ziehe sie mit Drag &amp; Drop hierher. Danach öffnet ein Tipp die App im Vollbild.</p>
+    <div class="row">
+      <button class="btn pri" data-act="pickFiles">HTML-Dateien wählen</button>
+      <button class="btn" data-act="addUrl">Web-Adresse</button>
+    </div>
+  </div>
+</main>
+
+<input id="fileIn" type="file" accept=".html,.htm,text/html" multiple class="hidden">
+<input id="updateIn" type="file" accept=".html,.htm,text/html" class="hidden">
+<input id="backupIn" type="file" accept=".json,application/json" class="hidden">
+
+<div id="drop" class="drop hidden">HTML-Dateien hier ablegen</div>
+
+<div id="player" class="hidden">
+  <iframe id="frame" title="App" allow="microphone; camera; autoplay; fullscreen; clipboard-write; display-capture; geolocation; accelerometer; gyroscope" allowfullscreen></iframe>
+  <button id="close" data-c="0" aria-label="Menü">✕</button>
+</div>
+
+<!-- Dialoge -->
+<dialog id="dAdd"><div class="dlg">
+  <h3>App hinzufügen</h3>
+  <div class="menu">
+    <button class="btn" data-act="pickFiles">📄 HTML-Dateien aus „Dateien“</button>
+    <button class="btn" data-act="addUrl">🌐 Web-Adresse (z. B. GitHub Pages)</button>
+  </div>
+  <div class="actions"><button class="btn" data-close>Abbrechen</button></div>
+</div></dialog>
+
+<dialog id="dUrl"><form class="dlg" id="urlForm">
+  <h3>Web-Adresse hinzufügen</h3>
+  <label for="urlIn">Adresse</label>
+  <input id="urlIn" type="url" inputmode="url" autocapitalize="off" autocorrect="off" placeholder="https://…" required>
+  <label for="urlName">Name (optional)</label>
+  <input id="urlName" type="text">
+  <p class="note">Manche fremde Websites lassen sich nicht einbetten. Deine eigenen GitHub-Pages-Apps funktionieren.</p>
+  <div class="actions"><button type="button" class="btn" data-close>Abbrechen</button><button class="btn pri">Hinzufügen</button></div>
+</form></dialog>
+
+<dialog id="dTile"><div class="dlg">
+  <h3 id="tileTitle">App</h3>
+  <div class="menu">
+    <button class="btn" data-act="tileOpen">▶︎ Öffnen</button>
+    <button class="btn" data-act="tileEdit">✏️ Name, Symbol &amp; Farbe</button>
+    <button class="btn" data-act="tileUpdate" id="tileUpdateBtn">🔄 Neue Version einspielen</button>
+    <button class="btn" data-act="tileTab">↗︎ In neuem Tab öffnen</button>
+    <button class="btn bad" data-act="tileDelete">🗑 Löschen</button>
+  </div>
+  <div class="actions"><button class="btn" data-close>Abbrechen</button></div>
+</div></dialog>
+
+<dialog id="dEdit"><form class="dlg" id="editForm">
+  <h3>App bearbeiten</h3>
+  <label for="editName">Name</label>
+  <input id="editName" type="text" required>
+  <label>Symbol</label>
+  <div id="emojis" class="emojis"></div>
+  <label for="editEmoji">Eigenes Emoji</label>
+  <input id="editEmoji" type="text" maxlength="8">
+  <label>Farbe</label>
+  <div id="colors" class="colors"></div>
+  <div class="actions"><button type="button" class="btn" data-close>Abbrechen</button><button class="btn pri">Sichern</button></div>
+</form></dialog>
+
+<dialog id="dConfirm"><div class="dlg">
+  <h3 id="confirmTitle"></h3>
+  <p id="confirmText" class="note"></p>
+  <div class="actions"><button class="btn" data-close>Abbrechen</button><button class="btn bad" id="confirmOk">Löschen</button></div>
+</div></dialog>
+
+<dialog id="dPlay"><div class="dlg">
+  <h3 id="playTitle">App</h3>
+  <div class="menu">
+    <button class="btn" data-act="playReload">🔄 Neu laden</button>
+    <button class="btn bad" data-act="playClose">✕ Schliessen</button>
+  </div>
+  <div class="actions"><button class="btn" data-close>Weiter spielen</button></div>
+</div></dialog>
+
+<dialog id="dSettings"><div class="dlg">
+  <h3>Einstellungen</h3>
+  <div class="opt"><span><b>Kindermodus</b><br><span class="note">Schliessen-Knopf unsichtbar. Zum Schliessen die Ecke 1,5 Sekunden gedrückt halten.</span></span><input type="checkbox" id="setKid"></div>
+  <div class="opt"><b>Ecke für den Knopf</b>
+    <select id="setCorner" class="btn"><option value="0">Oben links</option><option value="1">Oben rechts</option><option value="2">Unten links</option><option value="3">Unten rechts</option></select></div>
+  <div class="opt"><span><b>Bildschirm wach halten</b><br><span class="note">Während eine App läuft.</span></span><input type="checkbox" id="setWake"></div>
+  <label>Sicherung</label>
+  <div class="row" style="justify-content:flex-start">
+    <button class="btn" data-act="backupExport">⬇︎ Sicherung exportieren</button>
+    <button class="btn" data-act="backupImport">⬆︎ Sicherung importieren</button>
+  </div>
+  <p class="note" id="storeInfo"></p>
+  <p class="note">Tipp: Mit „Geführter Zugriff“ (Einstellungen › Bedienungshilfen) bleiben Kinder sicher in einer App.</p>
+  <div class="actions"><button class="btn pri" data-close>Fertig</button></div>
+</div></dialog>
+
+<script>
+{
+/* ---------- Grundlagen ---------- */
+const $ = s => document.querySelector(s);
+const COLORS = ['#5b4de8','#2f7bf5','#10a3a3','#2fa84f','#ff8a1f','#ec4c8a','#9b51e0','#e5484d','#3cc3a0','#a0663a'];
+const EMOJIS = ['📘','🔢','🔤','🧮','🎮','🎵','🌍','🧪','🎨','⏰','🗂️','✏️','📖','🧩','🐾','🌱','🚀','⭐️','🇬🇧','🇫🇷','🤖','🦊','🍎','🏆'];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+const settings = Object.assign({kid:false, corner:'0', wake:true, sort:'recent'}, (() => { try { return JSON.parse(localStorage.getItem('starter:settings') || '{}'); } catch { return {}; } })());
+const saveSettings = () => { try { localStorage.setItem('starter:settings', JSON.stringify(settings)); } catch {} };
+
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast'; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+/* ---------- Datenbank (IndexedDB) ---------- */
+let db;
+function openDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open('app-starter', 1);
+    r.onupgradeneeded = () => {
+      r.result.createObjectStore('apps', {keyPath: 'id'});
+      r.result.createObjectStore('files', {keyPath: 'id'});
+    };
+    r.onsuccess = () => { db = r.result; res(); };
+    r.onerror = () => rej(r.error);
+  });
+}
+function tx(store, mode, fn) {
+  return new Promise((res, rej) => {
+    const t = db.transaction(store, mode);
+    const out = fn(t.objectStore(store));
+    t.oncomplete = () => res(out && 'result' in out ? out.result : undefined);
+    t.onerror = () => rej(t.error);
+    t.onabort = () => rej(t.error);
+  });
+}
+const dbAll = () => tx('apps', 'readonly', s => s.getAll());
+const dbPut = app => tx('apps', 'readwrite', s => s.put(app));
+const dbDel = id => Promise.all([tx('apps', 'readwrite', s => s.delete(id)), tx('files', 'readwrite', s => s.delete(id))]);
+const fileGet = id => tx('files', 'readonly', s => s.get(id));
+const filePut = (id, html) => tx('files', 'readwrite', s => s.put({id, html}));
+
+let apps = [];
+
+/* ---------- Hilfen ---------- */
+function titleOf(html) {
+  try {
+    const t = new DOMParser().parseFromString(html, 'text/html').title.trim();
+    return t ? t.slice(0, 60) : null;
+  } catch { return null; }
+}
+function guessEmoji(name) {
+  const n = name.toLowerCase();
+  const rules = [[['1x1','einmaleins','mathe','rechne','zahl','plus','minus'],'🔢'],[['anlaut','buchstab','abc','lesen','silbe','wort'],'🔤'],[['english','englisch'],'🇬🇧'],[['franz','français'],'🇫🇷'],[['musik','lied','rhythm'],'🎵'],[['uhr','zeit','kalender'],'⏰'],[['spiel','game','quiz'],'🎮'],[['karte','geo','welt'],'🌍'],[['projekt','plan','zeitstrahl'],'🗂️'],[['tier','natur','pflanz'],'🌱'],[['zeichn','mal','farbe'],'🎨'],[['code','program','robot'],'🤖']];
+  for (const [keys, e] of rules) if (keys.some(k => n.includes(k))) return e;
+  return '📘';
+}
+
+/* Jede App bekommt ihren eigenen localStorage-Bereich (Präfix pro App). */
+function storageShim(id) {
+  return `<script>(function(){try{var P='app:${id}:',s=window.localStorage;
+function ks(){var a=[];for(var i=0;i<s.length;i++){var k=s.key(i);if(k&&k.indexOf(P)===0)a.push(k.slice(P.length));}return a;}
+var api={getItem:function(k){return s.getItem(P+k)},setItem:function(k,v){s.setItem(P+k,String(v))},removeItem:function(k){s.removeItem(P+k)},clear:function(){ks().forEach(function(k){s.removeItem(P+k)})},key:function(i){var a=ks();return i<a.length?a[i]:null}};
+var px=new Proxy(api,{get:function(t,p){if(p==='length')return ks().length;if(p in t)return t[p].bind?t[p]:t[p];if(typeof p==='string'){var v=s.getItem(P+p);return v===null?undefined:v}return undefined},
+set:function(t,p,v){if(typeof p==='string')s.setItem(P+p,String(v));return true},
+has:function(t,p){return p in t||(typeof p==='string'&&s.getItem(P+p)!==null)},
+deleteProperty:function(t,p){if(typeof p==='string')s.removeItem(P+p);return true},
+ownKeys:function(){return ks()},
+getOwnPropertyDescriptor:function(t,p){var v=typeof p==='string'?s.getItem(P+p):null;return v===null?undefined:{value:v,writable:true,enumerable:true,configurable:true}}});
+Object.defineProperty(window,'localStorage',{configurable:true,get:function(){return px}});}catch(e){}})();<\/script>`;
+}
+function injectShim(html, id) {
+  const shim = storageShim(id);
+  const m = html.match(/<head[^>]*>/i);
+  if (m) return html.replace(m[0], m[0] + shim);
+  const h = html.match(/<html[^>]*>/i);
+  if (h) return html.replace(h[0], h[0] + shim);
+  return shim + html;
+}
+
+/* ---------- Anzeige ---------- */
+function sorted() {
+  const q = $('#q').value.trim().toLowerCase();
+  let list = apps.filter(a => !q || a.name.toLowerCase().includes(q));
+  if (settings.sort === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'de', {numeric: true}));
+  else if (settings.sort === 'added') list.sort((a, b) => b.added - a.added);
+  else list.sort((a, b) => (b.lastOpened || b.added) - (a.lastOpened || a.added));
+  return list;
+}
+function render() {
+  $('#empty').classList.toggle('hidden', apps.length > 0);
+  $('#grid').innerHTML = sorted().map(a => {
+    const c = COLORS[a.color % COLORS.length];
+    return `<div class="tile-wrap" style="position:relative">
+      <button class="tile" data-open="${esc(a.id)}" aria-label="${esc(a.name)} öffnen">
+        <div class="icon" style="background:linear-gradient(145deg,${c}cc,${c})">${esc(a.emoji)}</div>
+        <span class="name">${esc(a.name)}</span>
+      </button>
+      ${a.kind === 'url' ? '<span class="badge">🌐</span>' : ''}
+      <button class="more" data-more="${esc(a.id)}" aria-label="Optionen für ${esc(a.name)}">⋯</button>
+    </div>`;
+  }).join('');
+}
+
+/* ---------- Import ---------- */
+async function importFiles(files, replaceId) {
+  let n = 0;
+  for (const f of files) {
+    if (!/\.(html?|xhtml)$/i.test(f.name) && f.type !== 'text/html') { toast(`„${f.name}“ ist keine HTML-Datei.`); continue; }
+    const html = await f.text();
+    if (replaceId) {
+      const a = apps.find(x => x.id === replaceId);
+      if (!a) return;
+      await filePut(a.id, html);
+      a.kind = 'file'; a.updated = Date.now();
+      await dbPut(a);
+      toast(`„${a.name}“ wurde aktualisiert. Gespeicherte Daten bleiben erhalten.`);
+      render();
+      return;
+    }
+    const name = titleOf(html) || f.name.replace(/\.[^.]+$/, '');
+    const app = {id: uid(), name, emoji: guessEmoji(name), color: Math.floor(Math.random() * COLORS.length), kind: 'file', added: Date.now(), lastOpened: 0};
+    await filePut(app.id, html);
+    await dbPut(app);
+    apps.push(app); n++;
+  }
+  if (n) toast(n === 1 ? '1 App hinzugefügt' : `${n} Apps hinzugefügt`);
+  render();
+}
+
+async function addUrl(raw, name) {
+  let s = raw.trim();
+  if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+  let u;
+  try { u = new URL(s); } catch { toast('Das ist keine gültige Web-Adresse.'); return; }
+  const last = decodeURIComponent(u.pathname.split('/').filter(Boolean).pop() || '').replace(/\.[^.]+$/, '');
+  const nm = name.trim() || (last && last.toLowerCase() !== 'index' ? last : u.hostname);
+  const app = {id: uid(), name: nm, emoji: '🌐', color: Math.floor(Math.random() * COLORS.length), kind: 'url', url: u.href, added: Date.now(), lastOpened: 0};
+  await dbPut(app);
+  apps.push(app);
+  render();
+}
+
+/* ---------- Abspielen ---------- */
+let current = null, blobUrl = null, wakeLock = null;
+
+async function openApp(id) {
+  const a = apps.find(x => x.id === id);
+  if (!a) return;
+  current = a;
+  a.lastOpened = Date.now();
+  dbPut(a);
+  let src;
+  if (a.kind === 'url') {
+    src = a.url;
+  } else {
+    const rec = await fileGet(a.id);
+    if (!rec) { toast('Die Datei dieser App fehlt. Spiele eine neue Version ein.'); return; }
+    if (blobUrl) URL.revokeObjectURL(blobUrl);
+    blobUrl = URL.createObjectURL(new Blob([injectShim(rec.html, a.id)], {type: 'text/html;charset=utf-8'}));
+    src = blobUrl;
+  }
+  const close = $('#close');
+  close.dataset.c = settings.corner;
+  close.classList.toggle('kid', settings.kid);
+  close.textContent = '✕';
+  $('#frame').src = src;
+  $('#player').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+  // Vollbild (wenn nicht schon als Home-Bildschirm-App)
+  const p = $('#player');
+  try { (p.requestFullscreen || p.webkitRequestFullscreen)?.call(p).catch?.(() => {}); } catch {}
+  if (settings.wake && navigator.wakeLock) { try { wakeLock = await navigator.wakeLock.request('screen'); } catch {} }
+  setTimeout(() => { try { $('#frame').focus(); } catch {} }, 300);
+}
+
+function closeApp() {
+  $('#frame').src = 'about:blank';
+  $('#player').classList.add('hidden');
+  document.body.style.overflow = '';
+  if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = null; }
+  try { if (document.fullscreenElement || document.webkitFullscreenElement) (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch {}
+  try { wakeLock?.release(); } catch {}
+  wakeLock = null; current = null;
+  render();
+}
+
+function reloadApp() {
+  if (!current) return;
+  const id = current.id;
+  $('#frame').src = 'about:blank';
+  setTimeout(() => openApp(id), 50);
+}
+
+/* Schliessen-Knopf: normal tippen – im Kindermodus 1,5 s halten */
+{
+  const btn = $('#close');
+  let timer = null;
+  const showMenu = () => { $('#playTitle').textContent = current ? current.name : 'App'; $('#dPlay').showModal(); };
+  btn.addEventListener('pointerdown', e => {
+    if (!settings.kid) return;
+    e.preventDefault();
+    timer = setTimeout(showMenu, 1500);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(t => btn.addEventListener(t, () => { clearTimeout(timer); timer = null; }));
+  btn.addEventListener('click', () => { if (!settings.kid) showMenu(); });
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+}
+
+document.addEventListener('visibilitychange', async () => {
+  if (document.visibilityState === 'visible' && current && settings.wake && navigator.wakeLock) {
+    try { wakeLock = await navigator.wakeLock.request('screen'); } catch {}
+  }
+});
+
+/* ---------- Bearbeiten ---------- */
+let editing = null, editEmoji = '', editColor = 0;
+function openEdit(a) {
+  editing = a; editEmoji = a.emoji; editColor = a.color;
+  $('#editName').value = a.name;
+  $('#editEmoji').value = '';
+  drawPickers();
+  $('#dEdit').showModal();
+}
+function drawPickers() {
+  $('#emojis').innerHTML = EMOJIS.map(e => `<button type="button" data-emoji="${e}" aria-pressed="${e === editEmoji}">${e}</button>`).join('');
+  $('#colors').innerHTML = COLORS.map((c, i) => `<button type="button" data-color="${i}" aria-label="Farbe ${i + 1}" aria-pressed="${i === editColor}" style="background:${c}"></button>`).join('');
+}
+$('#emojis').addEventListener('click', e => { const b = e.target.closest('[data-emoji]'); if (b) { editEmoji = b.dataset.emoji; drawPickers(); } });
+$('#colors').addEventListener('click', e => { const b = e.target.closest('[data-color]'); if (b) { editColor = +b.dataset.color; drawPickers(); } });
+$('#editEmoji').addEventListener('input', e => {
+  const chars = [...(new Intl.Segmenter ? [...new Intl.Segmenter().segment(e.target.value)].map(s => s.segment) : e.target.value)];
+  if (chars.length) { editEmoji = chars[chars.length - 1]; drawPickers(); }
+});
+$('#editForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!editing) return;
+  editing.name = $('#editName').value.trim() || editing.name;
+  editing.emoji = editEmoji;
+  editing.color = editColor;
+  await dbPut(editing);
+  $('#dEdit').close();
+  render();
+});
+
+/* ---------- Löschen ---------- */
+function confirmDelete(a) {
+  $('#confirmTitle').textContent = `„${a.name}“ löschen?`;
+  $('#confirmText').textContent = 'Die App und ihre gespeicherten Daten werden aus dem App-Starter entfernt. Die Originaldatei in „Dateien“ bleibt erhalten.';
+  $('#confirmOk').onclick = async () => {
+    await dbDel(a.id);
+    try {
+      const P = `app:${a.id}:`, drop = [];
+      for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(P)) drop.push(k); }
+      drop.forEach(k => localStorage.removeItem(k));
+    } catch {}
+    apps = apps.filter(x => x.id !== a.id);
+    $('#dConfirm').close();
+    render();
+  };
+  $('#dConfirm').showModal();
+}
+
+/* ---------- Sicherung ---------- */
+async function exportBackup() {
+  const out = {format: 'app-starter', version: 1, created: new Date().toISOString(), apps: [], storage: {}};
+  for (const a of apps) {
+    const rec = a.kind === 'file' ? await fileGet(a.id) : null;
+    out.apps.push({...a, html: rec ? rec.html : undefined});
+  }
+  try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith('app:')) out.storage[k] = localStorage.getItem(k); } } catch {}
+  const d = new Date();
+  const name = `App-Starter Sicherung ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`;
+  const blob = new Blob([JSON.stringify(out)], {type: 'application/json'});
+  const file = new File([blob], name, {type: 'application/json'});
+  if (navigator.canShare && navigator.canShare({files: [file]})) {
+    try { await navigator.share({files: [file], title: name}); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+async function importBackup(file) {
+  let data;
+  try { data = JSON.parse(await file.text()); } catch { toast('Die Datei ist keine gültige Sicherung.'); return; }
+  if (data.format !== 'app-starter' || !Array.isArray(data.apps)) { toast('Die Datei ist keine App-Starter-Sicherung.'); return; }
+  for (const item of data.apps) {
+    const {html, ...app} = item;
+    if (app.kind === 'file' && typeof html === 'string') await filePut(app.id, html);
+    await dbPut(app);
+    const i = apps.findIndex(x => x.id === app.id);
+    if (i >= 0) apps[i] = app; else apps.push(app);
+  }
+  try { for (const [k, v] of Object.entries(data.storage || {})) localStorage.setItem(k, v); } catch {}
+  toast(`${data.apps.length} Apps wiederhergestellt`);
+  render();
+}
+
+/* ---------- Einstellungen ---------- */
+async function openSettings() {
+  $('#setKid').checked = settings.kid;
+  $('#setCorner').value = settings.corner;
+  $('#setWake').checked = settings.wake;
+  let info = '';
+  if (navigator.storage?.persisted) {
+    const p = await navigator.storage.persisted();
+    info = p ? '✅ Speicher ist dauerhaft geschützt.' : 'Damit iPadOS die Apps nicht löscht: App-Starter über „Teilen › Zum Home-Bildschirm“ installieren.';
+  }
+  $('#storeInfo').textContent = info;
+  $('#dSettings').showModal();
+}
+$('#setKid').addEventListener('change', e => { settings.kid = e.target.checked; saveSettings(); });
+$('#setCorner').addEventListener('change', e => { settings.corner = e.target.value; saveSettings(); });
+$('#setWake').addEventListener('change', e => { settings.wake = e.target.checked; saveSettings(); });
+
+/* ---------- Ereignisse ---------- */
+let tileId = null;
+const actions = {
+  pickFiles() { document.querySelectorAll('dialog[open]').forEach(d => d.close()); $('#fileIn').click(); },
+  addUrl() { document.querySelectorAll('dialog[open]').forEach(d => d.close()); $('#urlIn').value = ''; $('#urlName').value = ''; $('#dUrl').showModal(); },
+  tileOpen() { $('#dTile').close(); openApp(tileId); },
+  tileEdit() { $('#dTile').close(); const a = apps.find(x => x.id === tileId); if (a) openEdit(a); },
+  tileUpdate() { $('#dTile').close(); $('#updateIn').click(); },
+  tileTab() {
+    $('#dTile').close();
+    const a = apps.find(x => x.id === tileId);
+    if (!a) return;
+    if (a.kind === 'url') { window.open(a.url, '_blank'); return; }
+    const w = window.open('', '_blank');
+    fileGet(a.id).then(rec => {
+      if (!rec) return;
+      const u = URL.createObjectURL(new Blob([injectShim(rec.html, a.id)], {type: 'text/html;charset=utf-8'}));
+      if (w) w.location.href = u; else location.href = u;
+    });
+  },
+  tileDelete() { $('#dTile').close(); const a = apps.find(x => x.id === tileId); if (a) confirmDelete(a); },
+  playReload() { $('#dPlay').close(); reloadApp(); },
+  playClose() { $('#dPlay').close(); closeApp(); },
+  backupExport() { exportBackup(); },
+  backupImport() { $('#backupIn').click(); }
+};
+
+document.addEventListener('click', e => {
+  const act = e.target.closest('[data-act]');
+  if (act && actions[act.dataset.act]) { actions[act.dataset.act](); return; }
+  const cl = e.target.closest('[data-close]');
+  if (cl) { cl.closest('dialog').close(); return; }
+  const more = e.target.closest('[data-more]');
+  if (more) {
+    tileId = more.dataset.more;
+    const a = apps.find(x => x.id === tileId);
+    $('#tileTitle').textContent = a ? a.name : 'App';
+    $('#tileUpdateBtn').textContent = a && a.kind === 'url' ? '🔄 Durch HTML-Datei ersetzen' : '🔄 Neue Version einspielen';
+    $('#dTile').showModal();
+    return;
+  }
+  const open = e.target.closest('[data-open]');
+  if (open) openApp(open.dataset.open);
+});
+
+// Dialoge schliessen beim Tippen auf den Hintergrund
+document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => { if (e.target === d) d.close(); }));
+
+$('#addBtn').addEventListener('click', () => $('#dAdd').showModal());
+$('#settingsBtn').addEventListener('click', openSettings);
+$('#q').addEventListener('input', render);
+$('#sort').value = settings.sort;
+$('#sort').addEventListener('change', e => { settings.sort = e.target.value; saveSettings(); render(); });
+
+$('#fileIn').addEventListener('change', e => { importFiles([...e.target.files]); e.target.value = ''; });
+$('#updateIn').addEventListener('change', e => { const f = e.target.files[0]; if (f && tileId) importFiles([f], tileId); e.target.value = ''; });
+$('#backupIn').addEventListener('change', e => { const f = e.target.files[0]; if (f) importBackup(f); e.target.value = ''; });
+
+$('#urlForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  await addUrl($('#urlIn').value, $('#urlName').value);
+  $('#dUrl').close();
+});
+
+// Drag & Drop
+{
+  let depth = 0;
+  const hasFiles = e => [...(e.dataTransfer?.types || [])].includes('Files');
+  addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); depth++; $('#drop').classList.remove('hidden'); });
+  addEventListener('dragover', e => { if (hasFiles(e)) e.preventDefault(); });
+  addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; $('#drop').classList.add('hidden'); } });
+  addEventListener('drop', e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); depth = 0; $('#drop').classList.add('hidden');
+    if ($('#player').classList.contains('hidden')) importFiles([...e.dataTransfer.files]);
+  });
+}
+
+/* ---------- Start ---------- */
+(async () => {
+  try {
+    await openDB();
+    apps = await dbAll() || [];
+  } catch (e) {
+    toast('Speicher nicht verfügbar. Bitte nicht im privaten Modus verwenden.');
+  }
+  render();
+  try { if (navigator.storage?.persist) await navigator.storage.persist(); } catch {}
+})();
+}
+</script>
+</body>
+</html>
